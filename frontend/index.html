@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Livo &mdash; Pronunciation Coach</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="eyebrow"><span class="dot"></span> speech assessment demo</div>
+    <h1>Say it once. See exactly <em>where</em> it slipped.</h1>
+    <p class="sub">Upload or record 30&ndash;45 seconds of English speech. We transcribe it, compare
+      the sounds you actually made against the sounds the word expects, and highlight the words
+      worth practicing again.</p>
+  </header>
+
+  <section class="card" id="input-card">
+    <h2>1. Provide a recording</h2>
+    <p class="hint">WAV, MP3, M4A, or WEBM. Must be 30&ndash;45 seconds &mdash; we check this before
+      sending anything to the server.</p>
+
+    <div class="dropzone" id="dropzone">
+      <input type="file" id="file-input" accept="audio/*" />
+      <div class="dz-label"><b>Click to upload</b> or drag an audio file here</div>
+    </div>
+
+    <div id="file-chip-holder"></div>
+    <div id="duration-note"></div>
+
+    <div class="or-row">or record live</div>
+
+    <div class="record-row">
+      <button class="rec-btn" id="rec-btn" title="Start recording">
+        <svg viewBox="0 0 24 24" fill="currentColor" id="rec-icon"><circle cx="12" cy="12" r="8"/></svg>
+      </button>
+      <canvas class="wave-canvas" id="wave-canvas"></canvas>
+      <div class="timer" id="rec-timer">0:00</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2. Optional: what were you trying to say?</h2>
+    <p class="hint">If you give us the exact reference text, we can also flag skipped or substituted
+      words &mdash; not just unclear sounds. Leave blank for free speech.</p>
+    <textarea id="reference-text" rows="3" placeholder="e.g. The quick brown fox jumps over the lazy dog..."></textarea>
+  </section>
+
+  <section class="card">
+    <h2>3. Consent</h2>
+    <label class="check">
+      <input type="checkbox" id="consent-check" />
+      I consent to my audio being processed in-memory for pronunciation scoring. I understand the
+      recording is discarded immediately after analysis and is not stored, logged, or shared
+      (see the privacy note below).
+    </label>
+
+    <button class="submit-btn" id="submit-btn" disabled>Analyze pronunciation</button>
+
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <span id="loading-msg">Transcribing and scoring&hellip; first run can take up to a minute while the models warm up.</span>
+    </div>
+
+    <div class="error-box" id="error-box" style="display:none;"></div>
+  </section>
+
+  <section class="card results" id="results-card">
+    <h2>Results</h2>
+    <div class="score-hero">
+      <div class="score-ring" id="score-ring">
+        <svg viewBox="0 0 108 108" width="108" height="108">
+          <circle cx="54" cy="54" r="46" stroke="#2a2f3d" stroke-width="9" fill="none"/>
+          <circle cx="54" cy="54" r="46" stroke="#5eead4" stroke-width="9" fill="none"
+            stroke-linecap="round" id="score-arc" stroke-dasharray="289" stroke-dashoffset="289"/>
+        </svg>
+        <div class="num" id="score-num">&ndash;<span>/100</span></div>
+      </div>
+      <div class="score-meta">
+        <div class="label">overall score</div>
+        <div class="verdict" id="score-verdict"></div>
+      </div>
+    </div>
+
+    <div class="transcript" id="transcript"></div>
+
+    <div class="legend">
+      <span class="g"><i></i>clear</span>
+      <span class="m"><i></i>a little unclear</span>
+      <span class="b"><i></i>mispronounced / mismatched</span>
+    </div>
+
+    <div class="notes-box" id="notes-box" style="display:none;"></div>
+  </section>
+
+  <p class="privacy-note">
+    Your audio is sent directly to our processing service over HTTPS, analyzed in memory,
+    and deleted the moment scoring finishes &mdash; nothing is written to a database or disk.
+    See <a href="#" id="arch-link">ARCHITECTURE.md</a> in the repo for the full data-handling
+    and DPDP compliance notes.
+  </p>
+
+</div>
+
+<script>
+  const API_URL = "https://sairahulallam-livo.hf.space";
+</script>
+<script src="app.js"></script>
+</body>
+</html>
